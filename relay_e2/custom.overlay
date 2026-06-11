@@ -1,0 +1,48 @@
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/* Enable GPIO 0 */
+&gpio0 {
+    status = "okay";
+};
+
+/* Enable SPI and SX1262 */
+&spi3 {
+    status = "okay";
+    pinctrl-0 = <&spi3_default>;
+    pinctrl-1 = <&spi3_sleep>;
+    pinctrl-names = "default", "sleep";
+    
+    /* !!! CHANGE THIS PIN based on your schematic !!! */
+    cs-gpios = <&gpio0 0x1e GPIO_ACTIVE_LOW>; /* Example: Pin 0.30 */ 
+
+    sx1262: sx1262@0 {
+        compatible = "semtech,sx1262";
+        reg = <0>; /* CS index */
+        spi-max-frequency = <8000000>;
+        
+        /* !!! VERIFY THESE PINS AGAINST YOUR SCHEMATIC !!! */
+        reset-gpios = <&gpio0 0x19 GPIO_ACTIVE_LOW>;  /* Example: Pin 0.25 */
+        dio1-gpios = <&gpio0 0x1c GPIO_ACTIVE_HIGH>;  /* Example: Pin 0.28 */
+        busy-gpios = <&gpio0 0x1d GPIO_ACTIVE_HIGH>;  /* Example: Pin 0.29 */
+    };
+};
+
+/* Pin control configurations for SPI using raw hex values */
+&pinctrl {
+    spi3_default: spi3_default {
+        group1 {
+            /* !!! VERIFY THESE PINS !!! */
+            psels = <0x1F>; /* P0.31 SCK */
+            psels = <0x1E>; /* P0.30 MOSI */
+            psels = <0x1D>; /* P0.29 MISO */
+        };
+    };
+    spi3_sleep: spi3_sleep {
+        group1 {
+            psels = <0x1F>; /* P0.31 SCK */
+            psels = <0x1E>; /* P0.30 MOSI */
+            psels = <0x1D>; /* P0.29 MISO */
+            low-power-enable;
+        };
+    };
+};
